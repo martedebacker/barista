@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Baristas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Baristas</h3>
+<h4 th:text="|Hello ${username}|"></h4>
+
+<p><a th:href="@{/barista/nieuw}">+ Nieuwe barista toevoegen</a></p>
+
+<form method="get" th:action="@{/barista}">
+    <label>
+        Stad:
+        <select name="stad">
+            <option value="" th:selected="${stad == null or stad.isEmpty()}">Alle</option>
+            <option th:each="s : ${steden}" th:value="${s}" th:text="${s}" th:selected="${s == stad}"></option>
+        </select>
+    </label>
+
+    <label>
+        Actief:
+        <select name="actief">
+            <option value="" th:selected="${actief == null}">Alle</option>
+            <option value="true" th:selected="${actief != null and actief}">Ja</option>
+            <option value="false" th:selected="${actief != null and !actief}">Nee</option>
+        </select>
+    </label>
+
+    <label>
+        Sorteer op:
+        <select name="sort">
+            <option value="naam" th:selected="${sort == null or sort == 'naam'}">Naam</option>
+            <option value="geboortedatum" th:selected="${sort == 'geboortedatum'}">Geboortedatum</option>
+            <option value="shifts" th:selected="${sort == 'shifts'}">Aantal shifts</option>
+        </select>
+    </label>
+
+    <button type="submit">Filteren</button>
+</form>
+
+<div th:replace="~{fragments :: baristaTable(${baristas})}"></div>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

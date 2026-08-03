@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nieuwe opleiding</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Nieuwe opleiding toevoegen</h3>
+
+<form method="post" th:action="@{/opleiding}" th:object="${opleiding}">
+
+    <div>
+        <label>Titel: <input type="text" th:field="*{titel}"/></label>
+        <span th:if="${#fields.hasErrors('titel')}" th:errors="*{titel}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Beschrijving: <input type="text" th:field="*{beschrijving}"/></label>
+        <span th:if="${#fields.hasErrors('beschrijving')}" th:errors="*{beschrijving}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Duur: <input type="number" th:field="*{duur}"/></label>
+        <span th:if="${#fields.hasErrors('duur')}" th:errors="*{duur}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Max aantal deelnemers: <input type="number" th:field="*{maxAantalDeelnemers}"/></label>
+        <span th:if="${#fields.hasErrors('maxAantalDeelnemers')}" th:errors="*{maxAantalDeelnemers}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Datum:</label>
+        <div id="datumsContainer">
+            <div class="datum-row">
+                <input type="date" name="datums" class="datum-input"/>
+                <button type="button" class="add-datum" disabled>+</button>
+            </div>
+        </div>
+        <span th:if="${#fields.hasErrors('datums')}" th:errors="*{datums}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Vestigingen:
+            <select name="vestigingen" multiple="multiple">
+                <option th:each="v : ${alleVestigingen}" th:value="${v.id}" th:text="|${v.naam} (${v.stad})|"></option>
+            </select>
+        </label>
+        <span th:if="${#fields.hasErrors('vestigingen')}" th:errors="*{vestigingen}" style="color:red"></span>
+    </div>
+
+    <button type="submit">Opslaan</button>
+</form>
+
+<p><a th:href="@{/opleiding}">Terug naar overzicht</a></p>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var container = document.getElementById('datumsContainer');
+
+        function bindRow(row) {
+            var input = row.querySelector('.datum-input');
+            var addBtn = row.querySelector('.add-datum');
+
+            input.addEventListener('input', function () {
+                addBtn.disabled = !input.value;
+            });
+
+            addBtn.addEventListener('click', function () {
+                addBtn.remove();
+
+                var newRow = document.createElement('div');
+                newRow.className = 'datum-row';
+                newRow.innerHTML = '<input type="date" name="datums" class="datum-input"/> '
+                    + '<button type="button" class="add-datum" disabled>+</button>';
+                container.appendChild(newRow);
+                bindRow(newRow);
+            });
+        }
+
+        container.querySelectorAll('.datum-row').forEach(bindRow);
+    });
+</script>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

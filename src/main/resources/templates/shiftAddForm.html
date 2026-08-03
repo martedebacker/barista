@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nieuwe shift</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Nieuwe shift toevoegen</h3>
+
+<form method="post" th:action="@{/shift}" th:object="${shift}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <div>
+        <label>Vestiging:
+            <select th:field="*{vestigingId}">
+                <option value="">-- kies een vestiging --</option>
+                <option th:each="v : ${vestigingen}" th:value="${v.id}" th:text="|${v.naam} (${v.stad})|"></option>
+            </select>
+        </label>
+        <span th:if="${#fields.hasErrors('vestigingId')}" th:errors="*{vestigingId}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Datum: <input type="date" th:field="*{datum}"/></label>
+        <span th:if="${#fields.hasErrors('datum')}" th:errors="*{datum}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Startuur: <input type="time" th:field="*{startUur}"/></label>
+        <span th:if="${#fields.hasErrors('startUur')}" th:errors="*{startUur}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Einduur: <input type="time" th:field="*{eindUur}"/></label>
+        <span th:if="${#fields.hasErrors('eindUur')}" th:errors="*{eindUur}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Rol: <input type="text" th:field="*{rol}"/></label>
+        <span th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Max aantal baristas: <input type="number" th:field="*{maxAantalBaristas}"/></label>
+        <span th:if="${#fields.hasErrors('maxAantalBaristas')}" th:errors="*{maxAantalBaristas}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Herhaal wekelijks tot: <input type="date" th:field="*{herhaalTotDatum}"/></label>
+        <span class="hint">Optioneel. Maakt dezelfde shift elke week aan (zelfde uren, rol en max aantal baristas) tot en met deze datum.</span>
+        <span th:if="${#fields.hasErrors('herhaalTotDatum')}" th:errors="*{herhaalTotDatum}" style="color:red"></span>
+    </div>
+
+    <button type="submit">Opslaan</button>
+</form>
+
+<p><a th:href="@{/shift}">Terug naar overzicht</a></p>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

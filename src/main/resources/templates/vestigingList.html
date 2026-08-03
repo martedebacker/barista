@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Vestigingen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Vestigingen</h3>
+
+<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/vestiging/nieuw}">+ Nieuwe vestiging toevoegen</a></p>
+
+<ul>
+    <li th:each="vestiging : ${vestigingen}">
+        <a th:href="@{/vestiging/{id}(id=${vestiging.id})}" th:text="${vestiging.naam}"></a>
+    </li>
+    <li th:if="${#lists.isEmpty(vestigingen)}">Geen vestigingen gevonden.</li>
+</ul>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

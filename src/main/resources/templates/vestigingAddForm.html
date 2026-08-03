@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nieuwe vestiging</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Nieuwe vestiging toevoegen</h3>
+
+<form method="post" th:action="@{/vestiging}" th:object="${vestiging}">
+
+    <div>
+        <label>Naam: <input type="text" th:field="*{naam}"/></label>
+        <span th:if="${#fields.hasErrors('naam')}" th:errors="*{naam}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Stad: <input type="text" th:field="*{stad}"/></label>
+        <span th:if="${#fields.hasErrors('stad')}" th:errors="*{stad}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Aantal Zitplaatsen: <input type="number" th:field="*{aantalZitplaatsen}"/></label>
+        <span th:if="${#fields.hasErrors('aantalZitplaatsen')}" th:errors="*{aantalZitplaatsen}" style="color:red"></span>
+    </div>
+
+    <div>
+        <label>Aantal Actieve Barista's: <input type="number" th:field="*{aantalActieveBaristas}"/></label>
+        <span th:if="${#fields.hasErrors('aantalActieveBaristas')}" th:errors="*{aantalActieveBaristas}" style="color:red"></span>
+    </div>
+    <button type="submit">Opslaan</button>
+</form>
+
+<p><a th:href="@{/vestiging}">Terug naar overzicht</a></p>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

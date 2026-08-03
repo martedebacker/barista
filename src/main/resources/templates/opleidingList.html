@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Opleidingen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3>Opleidingen</h3>
+
+<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/opleiding/nieuw}">+ Nieuwe opleiding toevoegen</a></p>
+
+<ul>
+    <li th:each="opleiding : ${opleidingen}">
+        <a th:href="@{/opleiding/{id}(id=${opleiding.id})}" th:text="${opleiding.titel}"></a>
+    </li>
+    <li th:if="${#lists.isEmpty(opleidingen)}">Geen opleidingen gevonden.</li>
+</ul>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

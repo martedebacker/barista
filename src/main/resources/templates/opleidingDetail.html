@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Opleiding detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<h3 th:text="${titel}"></h3>
+
+<div sec:authorize="isAuthenticated()">
+    <h4>Ingeschreven baristas</h4>
+    <div th:replace="~{fragments :: baristaTable(${baristas})}"></div>
+
+    <form method="post" th:if="${!alIngeschreven and !vol}" th:action="@{/opleiding/{id}/inschrijven(id=${id})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <button type="submit">Inschrijven</button>
+    </form>
+    <p th:if="${alIngeschreven}"><em>Je bent al ingeschreven voor deze opleiding.</em></p>
+    <p th:if="${!alIngeschreven and vol}"><em>Deze opleiding is volzet.</em></p>
+</div>
+
+<p><a th:href="@{/opleiding}">Terug naar opleidingen</a></p>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

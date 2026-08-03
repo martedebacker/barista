@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Page</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<h1>Spring Security Custom Login Form (Annotation)</h1>
+
+<div id="login-box">
+
+    <h3>Login with Username and Password</h3>
+
+    <div th:if="${param.error}" class="error">Invalid username or password</div>
+
+    <div th:if="${param.logout}" class="msg">You've been logged out</div>
+
+    <form th:action="@{/login}" method="post">
+        <table>
+            <tr>
+                <td>User:</td>
+                <td><input type='text' name='username' value='' autofocus></td>
+            </tr>
+            <tr>
+                <td>Password:</td>
+                <td><input type='password' name='password' /></td>
+            </tr>
+            <tr>
+                <td colspan='2'><button name="submit" type="submit">Login</button></td>
+            </tr>
+        </table>
+
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+    </form>
+    <form th:action="@{/logout}" method="post">
+        <input type="submit" value="Logout" />
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+    </form>
+</div>
+
+</body>
+</html>

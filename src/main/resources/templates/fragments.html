@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Fragments</title>
+</head>
+<body>
+
+<header th:fragment="navbar" class="topbar">
+    <div class="topbar-left">
+        <button type="button" id="menuToggle" class="burger" aria-label="Menu openen">
+            <span></span><span></span><span></span>
+        </button>
+        <a th:href="@{/vestiging}" class="brand">BaristaJob</a>
+        <nav id="sideMenu" class="side-menu">
+            <a th:href="@{/opleiding}">Opleidingen</a>
+            <a th:href="@{/vestiging}">Vestigingen</a>
+            <a th:href="@{/barista}" sec:authorize="hasRole('ADMIN')">Barista's</a>
+            <a th:href="@{/barista/me}" sec:authorize="hasRole('BARISTA')">Mijn profiel</a>
+            <a th:href="@{/shift}" sec:authorize="hasRole('BARISTA')">Shiften</a>
+        </nav>
+    </div>
+    <div class="topbar-right">
+        <span sec:authorize="isAuthenticated()" class="user-badge">
+            <span th:text="${username}"></span>
+            <em sec:authorize="hasRole('ADMIN')">(admin)</em>
+            <em sec:authorize="!hasRole('ADMIN')">(barista)</em>
+        </span>
+        <a th:href="@{/login}" sec:authorize="isAnonymous()" class="login-link">Inloggen</a>
+        <form th:action="@{/logout}" method="post" class="logout-form" sec:authorize="isAuthenticated()">
+            <button type="submit" class="logout-btn">Uitloggen</button>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        </form>
+    </div>
+</header>
+
+<script th:fragment="navbarScript">
+    (function () {
+        var toggle = document.getElementById('menuToggle');
+        var menu = document.getElementById('sideMenu');
+        if (!toggle || !menu) {
+            return;
+        }
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+            menu.classList.toggle('open');
+            toggle.classList.toggle('active');
+        });
+        document.addEventListener('click', function (event) {
+            if (!menu.contains(event.target) && !toggle.contains(event.target)) {
+                menu.classList.remove('open');
+                toggle.classList.remove('active');
+            }
+        });
+    })();
+</script>
+
+<table th:fragment="baristaTable(baristas)" border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>Achternaam</th>
+        <th>Voornaam</th>
+        <th>Stad</th>
+        <th>Geboortedatum</th>
+        <th>Actief</th>
+        <th>Aantal shifts</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="barista : ${baristas}">
+        <td th:text="${barista.achternaam}"></td>
+        <td th:text="${barista.voornaam}"></td>
+        <td th:text="${barista.stad}"></td>
+        <td th:text="${barista.geboortedatum}"></td>
+        <td th:text="${barista.actief} ? 'Ja' : 'Nee'"></td>
+        <td th:text="${barista.aantalShifts}"></td>
+        <td><a th:href="@{/barista/{id}(id=${barista.id})}">Bekijk</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(baristas)}">
+        <td colspan="7">Geen baristas gevonden.</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
