@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Barista</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+<p><a th:href="@{/}" class="back-link">&larr; Terug</a></p>
+<h3 th:text="${barista.voornaam}"></h3>
+
+<ul>
+    <li>Stad: <span th:text="${barista.stad}"></span></li>
+    <li sec:authorize="isAuthenticated()">Achternaam: <span th:text="${barista.achternaam}"></span></li>
+    <li sec:authorize="isAuthenticated()">Vestiging: <span th:text="${barista.vestigingNaam}"></span></li>
+    <li sec:authorize="isAuthenticated()">Geboortedatum: <span th:text="${#temporals.format(barista.geboortedatum, #messages.msg('date.format'))}"></span></li>
+    <li sec:authorize="isAuthenticated()">Actief: <span th:text="${barista.actief} ? 'Ja' : 'Nee'"></span></li>
+    <li sec:authorize="isAuthenticated()">Aantal shifts: <span th:text="${barista.aantalShifts}"></span></li>
+</ul>
+
+<div sec:authorize="isAuthenticated()">
+    <h4>Opleidingen</h4>
+    <ul>
+        <li th:each="titel : ${barista.opleidingen}" th:text="${titel}"></li>
+        <li th:if="${#lists.isEmpty(barista.opleidingen)}">Geen inschrijvingen.</li>
+    </ul>
+</div>
+
+<div th:if="${shiftenToekomstig != null}">
+
+    <ul>
+        <li>Email: <span th:text="${barista.email}"></span></li>
+        <li>Studentennummer: <span th:text="${barista.studentennummer}"></span></li>
+        <li>Administratief geblokkeerd: <span th:text="${barista.administratiefGeblokkeerd} ? 'Ja' : 'Nee'"></span></li>
+        <li>Account aangemaakt op: <span th:text="${#temporals.format(barista.createdDateTime, #messages.msg('datetime.format'))}"></span></li>
+    </ul>
+
+    <h4>Toekomstige shiften</h4>
+    <table>
+        <thead>
+        <tr>
+            <th>Datum</th>
+            <th>Startuur</th>
+            <th>Einduur</th>
+            <th>Rol</th>
+            <th>Vestiging</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="shift : ${shiftenToekomstig}">
+            <td th:text="${#temporals.format(shift.datum, #messages.msg('date.format'))}"></td>
+            <td th:text="${#temporals.format(shift.startUur, #messages.msg('time.format'))}"></td>
+            <td th:text="${#temporals.format(shift.eindUur, #messages.msg('time.format'))}"></td>
+            <td th:text="${shift.rol}"></td>
+            <td th:text="${shift.vestigingNaam}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(shiftenToekomstig)}">
+            <td colspan="5">Geen toekomstige shiften.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h4>Afgelopen shiften</h4>
+    <table>
+        <thead>
+        <tr>
+            <th>Datum</th>
+            <th>Startuur</th>
+            <th>Einduur</th>
+            <th>Rol</th>
+            <th>Vestiging</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="shift : ${shiftenAfgelopen}">
+            <td th:text="${#temporals.format(shift.datum, #messages.msg('date.format'))}"></td>
+            <td th:text="${#temporals.format(shift.startUur, #messages.msg('time.format'))}"></td>
+            <td th:text="${#temporals.format(shift.eindUur, #messages.msg('time.format'))}"></td>
+            <td th:text="${shift.rol}"></td>
+            <td th:text="${shift.vestigingNaam}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(shiftenAfgelopen)}">
+            <td colspan="5">Geen afgelopen shiften.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h4>Opleidingen — voltooid</h4>
+    <ul>
+        <li th:each="titel : ${opleidingenVoltooid}" th:text="${titel}"></li>
+        <li th:if="${#lists.isEmpty(opleidingenVoltooid)}">Geen voltooide opleidingen.</li>
+    </ul>
+
+    <h4>Opleidingen — gepland</h4>
+    <ul>
+        <li th:each="titel : ${opleidingenGepland}" th:text="${titel}"></li>
+        <li th:if="${#lists.isEmpty(opleidingenGepland)}">Geen geplande opleidingen.</li>
+    </ul>
+
+    <p th:if="${magShiftenBeheren}"><a th:href="@{/shift}" class="btn">Mijn shiften beheren</a></p>
+    <p th:if="${magBewerken}"><a th:href="@{/admin/barista/{id}/bewerken(id=${barista.id})}" class="btn">Barista bewerken</a></p>
+
+</div>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

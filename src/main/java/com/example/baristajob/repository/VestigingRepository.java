@@ -10,4 +10,6 @@ public interface VestigingRepository extends JpaRepository<Vestiging, Long> {
 
     @Query("select distinct v.stad from Vestiging v order by v.stad")
     List<String> findDistinctSteden();
+
+    boolean existsByNaamIgnoreCaseAndStadIgnoreCase(String naam, String stad);
 }

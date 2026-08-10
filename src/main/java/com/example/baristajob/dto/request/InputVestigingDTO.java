@@ -8,7 +8,6 @@ import java.util.List;
 public record InputVestigingDTO(
         @NotBlank String naam,
         @NotBlank String stad,
-        @NotNull @Positive int aantalZitplaatsen,
-        @NotNull @Positive int aantalActieveBaristas
+        @NotNull @Positive int aantalZitplaatsen
 ) {
 }

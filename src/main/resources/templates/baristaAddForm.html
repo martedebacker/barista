@@ -2,30 +2,33 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Nieuwe barista</title>
+    <title th:text="#{barista.form.title}">Nieuwe barista</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <main class="content">
-<h3>Nieuwe barista toevoegen</h3>
+<p><a th:href="@{/admin/barista}" class="back-link">&larr; <span th:text="#{barista.terug}">Terug</span></a></p>
+<h3 th:text="#{barista.form.title}">Nieuwe barista toevoegen</h3>
 
-<form method="post" th:action="@{/barista}" th:object="${barista}">
+<form method="post" th:action="@{/admin/barista}" th:object="${barista}">
 
     <div>
-        <label>Voornaam: <input type="text" th:field="*{voornaam}"/></label>
+        <label><span th:text="#{barista.form.voornaam}">Voornaam</span>: <input type="text" th:field="*{voornaam}"/></label>
+        <span class="hint" th:text="#{barista.form.hint.naam}">Hoofdletter aan het begin, minstens 2 letters.</span>
         <span th:if="${#fields.hasErrors('voornaam')}" th:errors="*{voornaam}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Achternaam: <input type="text" th:field="*{achternaam}"/></label>
+        <label><span th:text="#{barista.form.achternaam}">Achternaam</span>: <input type="text" th:field="*{achternaam}"/></label>
+        <span class="hint" th:text="#{barista.form.hint.naam}">Hoofdletter aan het begin, minstens 2 letters.</span>
         <span th:if="${#fields.hasErrors('achternaam')}" th:errors="*{achternaam}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Vestiging:
+        <label><span th:text="#{barista.form.vestiging}">Vestiging</span>:
             <select th:field="*{vestigingId}">
-                <option value="">-- kies een vestiging --</option>
+                <option value="" th:text="#{barista.form.vestiging.kies}">-- kies een vestiging --</option>
                 <option th:each="v : ${vestigingen}" th:value="${v.id}" th:text="|${v.naam} (${v.stad})|"></option>
             </select>
         </label>
@@ -33,35 +36,38 @@
     </div>
 
     <div>
-        <label>Geboortedatum: <input type="date" th:field="*{geboortedatum}"/></label>
+        <label><span th:text="#{barista.form.geboortedatum}">Geboortedatum</span>: <input type="date" th:field="*{geboortedatum}"/></label>
+        <span class="hint" th:text="#{barista.form.hint.geboortedatum}">Barista moet tussen 16 en 30 jaar oud zijn.</span>
         <span th:if="${#fields.hasErrors('geboortedatum')}" th:errors="*{geboortedatum}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Email: <input type="email" th:field="*{email}"/></label>
+        <label><span th:text="#{barista.form.email}">Email</span>: <input type="email" th:field="*{email}"/></label>
         <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Studentennummer: <input type="text" th:field="*{studentennummer}"/></label>
+        <label><span th:text="#{barista.form.studentennummer}">Studentennummer</span>: <input type="text" th:field="*{studentennummer}"/></label>
+        <span class="hint" th:text="#{barista.form.hint.studentennummer}">Optioneel, maar indien ingevuld: precies 8 cijfers.</span>
+        <span th:if="${#fields.hasErrors('studentennummer')}" th:errors="*{studentennummer}" style="color:red"></span>
     </div>
 
     <div>
-        <label><input type="checkbox" th:field="*{actief}"/> Actief</label>
+        <label><input type="checkbox" th:field="*{actief}"/> <span th:text="#{barista.form.actief}">Actief</span></label>
     </div>
 
     <div>
-        <label>Gebruikersnaam: <input type="text" th:field="*{gebruikersnaam}"/></label>
+        <label><span th:text="#{barista.form.gebruikersnaam}">Gebruikersnaam</span>: <input type="text" th:field="*{gebruikersnaam}"/></label>
         <span th:if="${#fields.hasErrors('gebruikersnaam')}" th:errors="*{gebruikersnaam}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Wachtwoord: <input type="password" th:field="*{wachtwoord}"/></label>
+        <label><span th:text="#{barista.form.wachtwoord}">Wachtwoord</span>: <input type="password" th:field="*{wachtwoord}"/></label>
         <span th:if="${#fields.hasErrors('wachtwoord')}" th:errors="*{wachtwoord}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Rol:
+        <label><span th:text="#{barista.form.rol}">Rol</span>:
             <select th:field="*{rol}">
                 <option value="BARISTA">BARISTA</option>
                 <option value="ADMIN">ADMIN</option>
@@ -69,10 +75,8 @@
         </label>
     </div>
 
-    <button type="submit">Opslaan</button>
+    <button type="submit" th:text="#{barista.form.opslaan}">Opslaan</button>
 </form>
-
-<p><a th:href="@{/barista}">Terug naar overzicht</a></p>
 
 </main>
 <div th:replace="~{fragments :: navbarScript}"></div>

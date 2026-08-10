@@ -1,0 +1,216 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.example:BaristaJob >-----------------------
+[INFO] Building BaristaJob 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ BaristaJob ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 18 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ BaristaJob ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ BaristaJob ---
+[INFO] skip non existing resourceDirectory C:\Users\joeri\BaristaJob\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ BaristaJob ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug parameters release 21] to target\test-classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ BaristaJob ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.baristajob.BaristaJobApplicationTests
+10:06:30.540 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.baristajob.BaristaJobApplicationTests]: BaristaJobApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:06:30.663 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.BaristaJobApplicationTests
+10:06:30.745 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.baristajob.BaristaJobApplicationTests]: BaristaJobApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:06:30.746 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.BaristaJobApplicationTests
+10:06:30.841 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-08-10T10:06:31.108+02:00  INFO 3568 --- [           main] c.e.b.BaristaJobApplicationTests         : Starting BaristaJobApplicationTests using Java 25.0.2 with PID 3568 (started by joeri in C:\Users\joeri\BaristaJob)
+2026-08-10T10:06:31.109+02:00  INFO 3568 --- [           main] c.e.b.BaristaJobApplicationTests         : No active profile set, falling back to 1 default profile: "default"
+2026-08-10T10:06:31.933+02:00  INFO 3568 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-08-10T10:06:32.101+02:00  INFO 3568 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 153 ms. Found 4 JPA repository interfaces.
+2026-08-10T10:06:32.621+02:00  INFO 3568 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-08-10T10:06:32.709+02:00  INFO 3568 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-08-10T10:06:33.147+02:00  INFO 3568 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-08-10T10:06:33.177+02:00  INFO 3568 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-08-10T10:06:33.520+02:00  INFO 3568 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@221961af
+2026-08-10T10:06:33.521+02:00  INFO 3568 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-08-10T10:06:33.597+02:00  INFO 3568 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/BaristaJob?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 9.6
+	Default catalog/schema: BaristaJob/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-08-10T10:06:34.572+02:00  INFO 3568 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-08-10T10:06:34.644+02:00  INFO 3568 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-08-10T10:06:34.743+02:00  INFO 3568 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-08-10T10:06:35.459+02:00  WARN 3568 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-08-10T10:06:35.562+02:00  INFO 3568 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name baristaUserDetailsService
+2026-08-10T10:06:36.150+02:00  INFO 3568 --- [           main] .w.s.a.s.AnnotationActionEndpointMapping : Supporting [WS-Addressing August 2004, WS-Addressing 1.0]
+2026-08-10T10:06:36.199+02:00  INFO 3568 --- [           main] c.e.b.BaristaJobApplicationTests         : Started BaristaJobApplicationTests in 5.371 seconds (process running for 6.548)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\joeri\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.117 s -- in com.example.baristajob.BaristaJobApplicationTests
+[INFO] Running com.example.baristajob.config.SecurityConfigTest
+2026-08-10T10:06:36.500+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.config.SecurityConfigTest]: SecurityConfigTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:36.536+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.config.SecurityConfigTest
+2026-08-10T10:06:36.538+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.config.SecurityConfigTest]: SecurityConfigTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:36.544+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.config.SecurityConfigTest
+2026-08-10T10:06:36.552+02:00  INFO 3568 --- [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-08-10T10:06:36.580+02:00  INFO 3568 --- [           main] c.e.b.config.SecurityConfigTest          : Starting SecurityConfigTest using Java 25.0.2 with PID 3568 (started by joeri in C:\Users\joeri\BaristaJob)
+2026-08-10T10:06:36.580+02:00  INFO 3568 --- [           main] c.e.b.config.SecurityConfigTest          : No active profile set, falling back to 1 default profile: "default"
+2026-08-10T10:06:37.190+02:00  INFO 3568 --- [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name com.example.baristajob.security.BaristaUserDetailsService#0
+2026-08-10T10:06:37.350+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:37.351+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:37.354+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-08-10T10:06:37.397+02:00  INFO 3568 --- [           main] c.e.b.config.SecurityConfigTest          : Started SecurityConfigTest in 0.845 seconds (process running for 7.746)
+2026-08-10T10:06:37.458+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:37.458+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:37.460+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-08-10T10:06:37.802+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:37.802+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:37.804+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-08-10T10:06:37.953+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:37.954+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:37.955+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-08-10T10:06:38.323+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.324+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.325+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-08-10T10:06:38.355+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.356+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.356+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-08-10T10:06:38.378+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.378+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.378+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.895 s -- in com.example.baristajob.config.SecurityConfigTest
+[INFO] Running com.example.baristajob.controller.BaristaControllerTest
+2026-08-10T10:06:38.398+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.controller.BaristaControllerTest]: BaristaControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:38.423+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.controller.BaristaControllerTest
+2026-08-10T10:06:38.424+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.controller.BaristaControllerTest]: BaristaControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:38.432+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.controller.BaristaControllerTest
+2026-08-10T10:06:38.439+02:00  INFO 3568 --- [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-08-10T10:06:38.470+02:00  INFO 3568 --- [           main] c.e.b.controller.BaristaControllerTest   : Starting BaristaControllerTest using Java 25.0.2 with PID 3568 (started by joeri in C:\Users\joeri\BaristaJob)
+2026-08-10T10:06:38.470+02:00  INFO 3568 --- [           main] c.e.b.controller.BaristaControllerTest   : No active profile set, falling back to 1 default profile: "default"
+2026-08-10T10:06:38.831+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.831+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.831+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-08-10T10:06:38.841+02:00  INFO 3568 --- [           main] c.e.b.controller.BaristaControllerTest   : Started BaristaControllerTest in 0.402 seconds (process running for 9.19)
+2026-08-10T10:06:38.854+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.854+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.855+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-08-10T10:06:38.945+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:38.945+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:38.946+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.655 s -- in com.example.baristajob.controller.BaristaControllerTest
+[INFO] Running com.example.baristajob.controller.ShiftControllerTest
+2026-08-10T10:06:39.057+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.controller.ShiftControllerTest]: ShiftControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:39.063+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.controller.ShiftControllerTest
+2026-08-10T10:06:39.064+02:00  INFO 3568 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.baristajob.controller.ShiftControllerTest]: ShiftControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-08-10T10:06:39.070+02:00  INFO 3568 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.baristajob.BaristaJobApplication for test class com.example.baristajob.controller.ShiftControllerTest
+2026-08-10T10:06:39.073+02:00  INFO 3568 --- [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-08-10T10:06:39.094+02:00  INFO 3568 --- [           main] c.e.b.controller.ShiftControllerTest     : Starting ShiftControllerTest using Java 25.0.2 with PID 3568 (started by joeri in C:\Users\joeri\BaristaJob)
+2026-08-10T10:06:39.094+02:00  INFO 3568 --- [           main] c.e.b.controller.ShiftControllerTest     : No active profile set, falling back to 1 default profile: "default"
+2026-08-10T10:06:39.349+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:39.349+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:39.351+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-08-10T10:06:39.360+02:00  INFO 3568 --- [           main] c.e.b.controller.ShiftControllerTest     : Started ShiftControllerTest in 0.288 seconds (process running for 9.708)
+2026-08-10T10:06:39.371+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:39.372+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:39.372+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-08-10T10:06:39.406+02:00  WARN 3568 --- [           main] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: InputShiftDTO#rollen()
+2026-08-10T10:06:39.409+02:00  WARN 3568 --- [           main] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: rollen
+2026-08-10T10:06:39.410+02:00  WARN 3568 --- [           main] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: InputShiftDTO#com.example.baristajob.dto.request.InputShiftDTO(Long, LocalDate, LocalDate, List)
+2026-08-10T10:06:39.506+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:39.507+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:39.507+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-08-10T10:06:39.571+02:00  INFO 3568 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-08-10T10:06:39.571+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-08-10T10:06:39.572+02:00  INFO 3568 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.533 s -- in com.example.baristajob.controller.ShiftControllerTest
+[INFO] Running com.example.baristajob.security.BaristaUserDetailsServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.253 s -- in com.example.baristajob.security.BaristaUserDetailsServiceTest
+[INFO] Running com.example.baristajob.service.BaristaServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in com.example.baristajob.service.BaristaServiceTest
+[INFO] Running com.example.baristajob.service.OpleidingServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in com.example.baristajob.service.OpleidingServiceTest
+[INFO] Running com.example.baristajob.service.ShiftServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.example.baristajob.service.ShiftServiceTest
+[INFO] Running com.example.baristajob.service.VestigingServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.example.baristajob.service.VestigingServiceTest
+[INFO] Running com.example.baristajob.validation.GeldigeShiftDuurValidatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in com.example.baristajob.validation.GeldigeShiftDuurValidatorTest
+[INFO] Running com.example.baristajob.validation.GeldigeUrenValidatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.example.baristajob.validation.GeldigeUrenValidatorTest
+[INFO] Running com.example.baristajob.validation.LeeftijdTussenValidatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.example.baristajob.validation.LeeftijdTussenValidatorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.353 s
+[INFO] Finished at: 2026-08-10T10:06:40+02:00
+[INFO] ------------------------------------------------------------------------

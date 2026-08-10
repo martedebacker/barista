@@ -11,9 +11,9 @@
 <h3>Baristas</h3>
 <h4 th:text="|Hello ${username}|"></h4>
 
-<p><a th:href="@{/barista/nieuw}">+ Nieuwe barista toevoegen</a></p>
+<p><a th:href="@{/admin/barista/nieuw}">+ Nieuwe barista toevoegen</a></p>
 
-<form method="get" th:action="@{/barista}">
+<form method="get" th:action="@{/admin/barista}">
     <label>
         Stad:
         <select name="stad">

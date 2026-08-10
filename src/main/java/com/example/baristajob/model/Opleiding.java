@@ -44,16 +44,25 @@ public class Opleiding {
     )
     private List<Vestiging> vestigingen = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "coordinator_id")
+    private Barista coordinator;
+
     public void addVestiging(Vestiging vestiging) {
         vestigingen.add(vestiging);
     }
 
-    public Opleiding(String titel, String beschrijving, int duur, int maxAantalDeelnemers, List<Vestiging> vestigingen, List<LocalDate> datums) {
+    public void setCoordinator(Barista coordinator) {
+        this.coordinator = coordinator;
+    }
+
+    public Opleiding(String titel, String beschrijving, int duur, int maxAantalDeelnemers, List<Vestiging> vestigingen, List<LocalDate> datums, Barista coordinator) {
         this.titel = titel;
         this.beschrijving = beschrijving;
         this.duur = duur;
         this.maxAantalDeelnemers = maxAantalDeelnemers;
         this.vestigingen = vestigingen;
         this.datums = datums;
+        this.coordinator = coordinator;
     }
 }

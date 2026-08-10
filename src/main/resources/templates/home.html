@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>BaristaJob</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content">
+
+<h3>Vestigingen</h3>
+<table border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>Naam</th>
+        <th>Stad</th>
+        <th>Aantal zitplaatsen</th>
+        <th>Aantal actieve baristas</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="v : ${vestigingen}">
+        <td th:text="${v.naam}"></td>
+        <td th:text="${v.stad}"></td>
+        <td th:text="${v.aantalZitplaatsen}"></td>
+        <td th:text="${v.aantalActieveBaristas}"></td>
+        <td><a th:href="@{/vestiging/{id}(id=${v.id})}">Bekijk</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(vestigingen)}">
+        <td colspan="5">Geen vestigingen gevonden.</td>
+    </tr>
+    </tbody>
+</table>
+
+<h3>Baristas</h3>
+
+<form method="get" th:action="@{/}">
+    <label>
+        Stad:
+        <select name="stad">
+            <option value="" th:selected="${stad == null or stad.isEmpty()}">Alle</option>
+            <option th:each="s : ${steden}" th:value="${s}" th:text="${s}" th:selected="${s == stad}"></option>
+        </select>
+    </label>
+
+    <label>
+        Actief:
+        <select name="actief">
+            <option value="" th:selected="${actief == null}">Alle</option>
+            <option value="true" th:selected="${actief != null and actief}">Ja</option>
+            <option value="false" th:selected="${actief != null and !actief}">Nee</option>
+        </select>
+    </label>
+
+    <label>
+        Opleiding:
+        <select name="opleidingId">
+            <option value="" th:selected="${opleidingId == null}">Alle</option>
+            <option th:each="o : ${opleidingen}" th:value="${o.id}" th:text="${o.titel}"
+                    th:selected="${o.id == opleidingId}"></option>
+        </select>
+    </label>
+
+    <label>
+        Sorteer op:
+        <select name="sort">
+            <option value="naam" th:selected="${sort == null or sort == 'naam'}">Naam</option>
+            <option value="geboortedatum" th:selected="${sort == 'geboortedatum'}">Geboortedatum</option>
+            <option value="shifts" th:selected="${sort == 'shifts'}">Aantal shifts</option>
+        </select>
+    </label>
+
+    <button type="submit">Filteren</button>
+</form>
+
+<table border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>Voornaam</th>
+        <th sec:authorize="isAuthenticated()">Achternaam</th>
+        <th>Stad</th>
+        <th sec:authorize="isAuthenticated()">Geboortedatum</th>
+        <th sec:authorize="isAuthenticated()">Actief</th>
+        <th sec:authorize="isAuthenticated()">Aantal shifts</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="barista : ${baristas}">
+        <td th:text="${barista.voornaam}"></td>
+        <td sec:authorize="isAuthenticated()" th:text="${barista.achternaam}"></td>
+        <td th:text="${barista.stad}"></td>
+        <td sec:authorize="isAuthenticated()" th:text="${barista.geboortedatum}"></td>
+        <td sec:authorize="isAuthenticated()" th:text="${barista.actief} ? 'Ja' : 'Nee'"></td>
+        <td sec:authorize="isAuthenticated()" th:text="${barista.aantalShifts}"></td>
+        <td><a th:href="@{/barista/{id}(id=${barista.id})}">Bekijk</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(baristas)}">
+        <td colspan="7">Geen baristas gevonden.</td>
+    </tr>
+    </tbody>
+</table>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+</body>
+</html>

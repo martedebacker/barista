@@ -1,0 +1,86 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.example:BaristaJob >-----------------------
+[INFO] Building BaristaJob 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ BaristaJob ---
+[INFO] Deleting C:\Users\joeri\BaristaJob\target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ BaristaJob ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 18 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ BaristaJob ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 67 source files with javac [debug parameters release 21] to target\classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[3,41] package com.example.baristajob.exceptions does not exist
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[4,41] package com.example.baristajob.exceptions does not exist
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[9,43] cannot find symbol
+  symbol:   class ErrorResponse
+  location: package com.example.baristajob.dto.response
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[17,49] cannot find symbol
+  symbol:   class BaristaNotFoundException
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[17,12] cannot find symbol
+  symbol:   class ErrorResponse
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[27,50] cannot find symbol
+  symbol:   class DuplicateBaristaException
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[27,12] cannot find symbol
+  symbol:   class ErrorResponse
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[15,23] cannot find symbol
+  symbol:   class BaristaNotFoundException
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[25,23] cannot find symbol
+  symbol:   class DuplicateBaristaException
+  location: class com.example.baristajob.advice.BaristaErrorAdvice
+[INFO] 9 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.061 s
+[INFO] Finished at: 2026-08-10T10:21:45+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project BaristaJob: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[3,41] package com.example.baristajob.exceptions does not exist
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[4,41] package com.example.baristajob.exceptions does not exist
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[9,43] cannot find symbol
+[ERROR]   symbol:   class ErrorResponse
+[ERROR]   location: package com.example.baristajob.dto.response
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[17,49] cannot find symbol
+[ERROR]   symbol:   class BaristaNotFoundException
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[17,12] cannot find symbol
+[ERROR]   symbol:   class ErrorResponse
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[27,50] cannot find symbol
+[ERROR]   symbol:   class DuplicateBaristaException
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[27,12] cannot find symbol
+[ERROR]   symbol:   class ErrorResponse
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[15,23] cannot find symbol
+[ERROR]   symbol:   class BaristaNotFoundException
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] /C:/Users/joeri/BaristaJob/src/main/java/com/example/baristajob/advice/BaristaErrorAdvice.java:[25,23] cannot find symbol
+[ERROR]   symbol:   class DuplicateBaristaException
+[ERROR]   location: class com.example.baristajob.advice.BaristaErrorAdvice
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -3,11 +3,15 @@ package com.example.baristajob.dto.response;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-public record ShiftSummaryDTO(
+public record ShiftDTO(
         Long id,
         LocalDate datum,
         LocalTime startUur,
         LocalTime eindUur,
-        String vestigingNaam
+        String rol,
+        Long vestigingId,
+        String vestigingNaam,
+        Long baristaId,
+        String baristaNaam
 ) {
 }

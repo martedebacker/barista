@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,6 +45,10 @@ public class Barista {
     @Enumerated(EnumType.STRING)
     private Rol rol = Rol.BARISTA;
 
+    private boolean administratiefGeblokkeerd = false;
+
+    private LocalDateTime createdDateTime = LocalDateTime.now();
+
     @ManyToMany
     @JoinTable(
         name = "barista_opleiding",
@@ -51,14 +56,6 @@ public class Barista {
         inverseJoinColumns = @JoinColumn(name = "opleiding_id")
     )
     private List<Opleiding> opleidingen = new ArrayList<>();
-
-    @ManyToMany
-    @JoinTable(
-        name = "barista_shift",
-        joinColumns = @JoinColumn(name = "barista_id"),
-        inverseJoinColumns = @JoinColumn(name = "shift_id")
-    )
-    private List<Shift> shifts = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -96,8 +93,16 @@ public class Barista {
         this.wachtwoord = wachtwoord;
     }
 
+    public void setGebruikersnaam(String gebruikersnaam) {
+        this.gebruikersnaam = gebruikersnaam;
+    }
+
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public void setAdministratiefGeblokkeerd(boolean administratiefGeblokkeerd) {
+        this.administratiefGeblokkeerd = administratiefGeblokkeerd;
     }
 
     public Barista(String voornaam, String achternaam, Vestiging vestiging, LocalDate geboortedatum,

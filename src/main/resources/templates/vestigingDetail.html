@@ -8,9 +8,8 @@
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <main class="content">
+<p><a th:href="@{/vestiging}" class="back-link">&larr; Terug</a></p>
 <h3 th:text="${naam}"></h3>
-
-<p><a th:href="@{/vestiging}">Terug naar vestigingen</a></p>
 
 </main>
 <div th:replace="~{fragments :: navbarScript}"></div>

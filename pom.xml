@@ -59,6 +59,21 @@
             <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
 
+        <!-- Voor de standalone reactive WebClient-demo (com.example.baristajob.client).
+             Brengt geen reactieve server mee: de app blijft Servlet/Tomcat-based zolang
+             spring-boot-starter-webmvc (met DispatcherServlet) op het classpath staat. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <!-- Vereist door de opdracht; niet gebruikt door de REST API zelf (dat is Spring-WS,
+             voor SOAP/XML-webservices — een ander programmeermodel dan @RestController). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web-services</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>

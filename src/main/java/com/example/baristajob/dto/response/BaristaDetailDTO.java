@@ -15,6 +15,7 @@ public record BaristaDetailDTO(
         List<String> opleidingen,
         int aantalShifts,
         String gebruikersnaam,
-        String rol
+        String rol,
+        boolean administratiefGeblokkeerd
 ) {
 }

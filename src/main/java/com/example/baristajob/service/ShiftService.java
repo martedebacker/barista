@@ -1,25 +1,34 @@
 package com.example.baristajob.service;
 
 import com.example.baristajob.dto.request.InputShiftDTO;
+import com.example.baristajob.dto.request.RolRijDTO;
+import com.example.baristajob.dto.request.ShiftEditDTO;
+import com.example.baristajob.dto.response.BaristaShiftDTO;
 import com.example.baristajob.dto.response.ShiftCelDTO;
+import com.example.baristajob.dto.response.ShiftDTO;
 import com.example.baristajob.dto.response.ShiftPaneelDTO;
-import com.example.baristajob.dto.response.ShiftSummaryDTO;
 import com.example.baristajob.dto.response.VestigingWeekDTO;
 import com.example.baristajob.dto.response.WeekOverzichtDTO;
 import com.example.baristajob.dto.response.WeekRijDTO;
+import com.example.baristajob.exceptions.BaristaNotFoundException;
 import com.example.baristajob.model.Barista;
 import com.example.baristajob.model.Shift;
 import com.example.baristajob.model.Vestiging;
 import com.example.baristajob.repository.BaristaRepository;
 import com.example.baristajob.repository.ShiftRepository;
 import com.example.baristajob.repository.VestigingRepository;
+import com.example.baristajob.repository.spec.ShiftSpecifications;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -35,48 +44,85 @@ public class ShiftService {
     private final VestigingRepository vestigingRepository;
     private final BaristaRepository baristaRepository;
 
-    public String getShiftDatum(Long id) {
-        return findShift(id).getDatum().toString();
-    }
-
-    public List<ShiftSummaryDTO> getAllShiften() {
-        return repository.findAll().stream()
-                .map(o -> new ShiftSummaryDTO(o.getId(), o.getDatum(), o.getStartUur(), o.getEindUur(), o.getStad().getNaam()))
-                .toList();
-    }
-
     public List<Vestiging> getVestigingen() {
         return vestigingRepository.findAll();
     }
 
-    public Long addShift(InputShiftDTO dto) {
+    public List<Shift> addShift(InputShiftDTO dto) {
         Vestiging vestiging = vestigingRepository.findById(dto.vestigingId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vestiging niet gevonden"));
 
-        Shift eersteShift = new Shift(
-                vestiging,
-                dto.datum(),
-                dto.startUur(),
-                dto.eindUur(),
-                dto.rol(),
-                dto.maxAantalBaristas()
-        );
-        Long id = repository.save(eersteShift).getId();
-
+        List<LocalDate> data = new ArrayList<>();
+        data.add(dto.datum());
         if (dto.herhaalTotDatum() != null) {
             for (LocalDate datum = dto.datum().plusWeeks(1); !datum.isAfter(dto.herhaalTotDatum()); datum = datum.plusWeeks(1)) {
-                repository.save(new Shift(
-                        vestiging,
-                        datum,
-                        dto.startUur(),
-                        dto.eindUur(),
-                        dto.rol(),
-                        dto.maxAantalBaristas()
-                ));
+                data.add(datum);
             }
         }
 
-        return id;
+        List<Shift> aangemaakt = new ArrayList<>();
+        for (LocalDate datum : data) {
+            for (RolRijDTO rij : dto.rollen()) {
+                for (int i = 0; i < rij.aantal(); i++) {
+                    aangemaakt.add(repository.save(new Shift(vestiging, datum, rij.startUur(), rij.eindUur(), rij.rol())));
+                }
+            }
+        }
+        return aangemaakt;
+    }
+
+    public Shift updateShift(Long id, ShiftEditDTO dto) {
+        Shift shift = findShift(id);
+        shift.setRol(dto.rol());
+        shift.setStartUur(dto.startUur());
+        shift.setEindUur(dto.eindUur());
+        return repository.save(shift);
+    }
+
+    public void deleteShift(Long id) {
+        repository.deleteById(id);
+    }
+
+    public List<ShiftDTO> getShiften(Long vestigingId, Long baristaId, LocalDate van, LocalDate tot) {
+        Specification<Shift> spec = Specification.allOf(
+                ShiftSpecifications.heeftVestiging(vestigingId),
+                ShiftSpecifications.heeftBarista(baristaId),
+                ShiftSpecifications.tussenData(van, tot)
+        );
+        return repository.findAll(spec).stream().map(this::toDTO).toList();
+    }
+
+    public ShiftDTO getShiftDTO(Long id) {
+        return toDTO(findShift(id));
+    }
+
+    public List<ShiftDTO> getBeschikbareShiftenVoorBarista(Long baristaId) {
+        Barista barista = findBarista(baristaId);
+        if (barista.getVestiging() == null) {
+            return List.of();
+        }
+
+        Specification<Shift> spec = Specification.allOf(
+                ShiftSpecifications.heeftVestiging(barista.getVestiging().getId()),
+                ShiftSpecifications.onbezet(),
+                ShiftSpecifications.tussenData(LocalDate.now(), null)
+        );
+        return repository.findAll(spec).stream().map(this::toDTO).toList();
+    }
+
+    public ShiftDTO toDTO(Shift shift) {
+        Barista barista = shift.getBarista();
+        return new ShiftDTO(
+                shift.getId(),
+                shift.getDatum(),
+                shift.getStartUur(),
+                shift.getEindUur(),
+                shift.getRol(),
+                shift.getStad().getId(),
+                shift.getStad().getNaam(),
+                barista != null ? barista.getId() : null,
+                barista != null ? barista.getVoornaam() + " " + barista.getAchternaam() : null
+        );
     }
 
     public VestigingWeekDTO getVestigingWeekData(Long vestigingId, LocalDate weekStart) {
@@ -90,22 +136,15 @@ public class ShiftService {
 
         Map<Long, ShiftPaneelDTO> panelen = new LinkedHashMap<>();
         for (Shift shift : shiften) {
-            List<Barista> toegewezen = shift.getBaristas();
-            List<Barista> beschikbaar = baristasVanVestiging.stream()
-                    .filter(b -> toegewezen.stream().noneMatch(t -> t.getId().equals(b.getId())))
-                    .toList();
-
             panelen.put(shift.getId(), new ShiftPaneelDTO(
                     shift.getId(),
                     shift.getDatum(),
                     shift.getStartUur(),
                     shift.getEindUur(),
                     shift.getRol(),
-                    shift.getMaxAantalBaristas(),
                     vestiging.getNaam(),
-                    toegewezen.size() >= shift.getMaxAantalBaristas(),
-                    toegewezen,
-                    beschikbaar
+                    shift.getBarista(),
+                    baristasVanVestiging
             ));
         }
 
@@ -114,7 +153,7 @@ public class ShiftService {
 
     public WeekOverzichtDTO getBaristaWeekOverzicht(Long baristaId, LocalDate weekStart) {
         Barista barista = baristaRepository.findById(baristaId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barista niet gevonden"));
+                .orElseThrow(() -> new BaristaNotFoundException(baristaId));
 
         Vestiging vestiging = barista.getVestiging();
         if (vestiging == null) {
@@ -125,31 +164,82 @@ public class ShiftService {
         return buildWeekOverzicht(shiften, weekStart, baristaId);
     }
 
-    public void assignBaristaToShift(Long shiftId, Long baristaId) {
+    public List<BaristaShiftDTO> getToekomstigeShiftenVoorBarista(Long baristaId) {
+        return getShiftenVoorBarista(baristaId, true);
+    }
+
+    public List<BaristaShiftDTO> getAfgelopenShiftenVoorBarista(Long baristaId) {
+        return getShiftenVoorBarista(baristaId, false);
+    }
+
+    private List<BaristaShiftDTO> getShiftenVoorBarista(Long baristaId, boolean toekomstig) {
+        LocalDate vandaag = LocalDate.now();
+
+        Comparator<Shift> volgorde = Comparator.comparing(Shift::getDatum).thenComparing(Shift::getStartUur);
+        if (!toekomstig) {
+            volgorde = volgorde.reversed();
+        }
+
+        return repository.findByBarista_IdOrderByDatumAscStartUurAsc(baristaId).stream()
+                .filter(s -> toekomstig ? !s.getDatum().isBefore(vandaag) : s.getDatum().isBefore(vandaag))
+                .sorted(volgorde)
+                .map(s -> new BaristaShiftDTO(s.getId(), s.getDatum(), s.getStartUur(), s.getEindUur(), s.getRol(),
+                        s.getStad().getNaam()))
+                .toList();
+    }
+
+    public Shift assignBaristaToShift(Long shiftId, Long baristaId) {
         Shift shift = findShift(shiftId);
         Barista barista = findBarista(baristaId);
 
-        boolean alReedsToegewezen = barista.getShifts().stream().anyMatch(s -> s.getId().equals(shiftId));
-        if (alReedsToegewezen) {
-            return;
+        if (shift.getBarista() != null && shift.getBarista().getId().equals(baristaId)) {
+            return shift;
+        }
+
+        if (barista.isAdministratiefGeblokkeerd()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Barista is administratief geblokkeerd");
+        }
+
+        if (shift.getBarista() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift is al bezet");
         }
 
         if (barista.getVestiging() == null || !barista.getVestiging().getId().equals(shift.getStad().getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Barista hoort niet bij de vestiging van deze shift");
         }
 
-        if (shift.getBaristas().size() >= shift.getMaxAantalBaristas()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift zit vol");
+        boolean overlapt = repository.findByBarista_IdAndDatum(baristaId, shift.getDatum()).stream()
+                .anyMatch(s -> s.getStartUur().isBefore(shift.getEindUur()) && shift.getStartUur().isBefore(s.getEindUur()));
+        if (overlapt) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Barista heeft al een overlappende shift op dat tijdstip");
         }
 
-        barista.getShifts().add(shift);
-        baristaRepository.save(barista);
+        LocalDate weekStart = shift.getDatum().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        List<Shift> shiftenDezeWeek = repository.findByBarista_IdAndDatumBetween(baristaId, weekStart, weekStart.plusDays(6));
+
+        if (shiftenDezeWeek.size() >= 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Barista heeft al 5 shiften deze week");
+        }
+
+        long huidigeMinuten = shiftenDezeWeek.stream()
+                .mapToLong(s -> Duration.between(s.getStartUur(), s.getEindUur()).toMinutes())
+                .sum();
+        long nieuweMinuten = Duration.between(shift.getStartUur(), shift.getEindUur()).toMinutes();
+        if (huidigeMinuten + nieuweMinuten > 30 * 60) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Barista zou meer dan 30 uur deze week werken");
+        }
+
+        shift.setBarista(barista);
+        return repository.save(shift);
     }
 
-    public void unassignBaristaFromShift(Long shiftId, Long baristaId) {
-        Barista barista = findBarista(baristaId);
-        barista.getShifts().removeIf(s -> s.getId().equals(shiftId));
-        baristaRepository.save(barista);
+    public Shift unassignBaristaFromShift(Long shiftId, Long baristaId) {
+        Shift shift = findShift(shiftId);
+        if (shift.getBarista() != null && shift.getBarista().getId().equals(baristaId)) {
+            shift.setBarista(null);
+            return repository.save(shift);
+        }
+        return shift;
     }
 
     private List<Shift> shiftenInWeek(Long vestigingId, LocalDate weekStart) {
@@ -195,17 +285,15 @@ public class ShiftService {
     }
 
     private ShiftCelDTO toCelDTO(Shift shift, Long geselecteerdeBaristaId) {
-        boolean toegewezen = geselecteerdeBaristaId != null && shift.getBaristas().stream()
-                .anyMatch(b -> b.getId().equals(geselecteerdeBaristaId));
+        boolean toegewezen = geselecteerdeBaristaId != null && shift.getBarista() != null
+                && shift.getBarista().getId().equals(geselecteerdeBaristaId);
 
         return new ShiftCelDTO(
                 shift.getId(),
                 shift.getStartUur(),
                 shift.getEindUur(),
                 shift.getRol(),
-                shift.getMaxAantalBaristas(),
-                shift.getBaristas().stream().map(b -> b.getVoornaam() + " " + b.getAchternaam()).toList(),
-                shift.getBaristas().size() >= shift.getMaxAantalBaristas(),
+                shift.getBarista() != null,
                 toegewezen
         );
     }
@@ -217,6 +305,6 @@ public class ShiftService {
 
     private Barista findBarista(Long id) {
         return baristaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Barista niet gevonden"));
+                .orElseThrow(() -> new BaristaNotFoundException(id));
     }
 }

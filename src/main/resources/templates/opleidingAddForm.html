@@ -2,38 +2,39 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Nieuwe opleiding</title>
+    <title th:text="#{opleiding.form.title}">Nieuwe opleiding</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
 </head>
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <main class="content">
-<h3>Nieuwe opleiding toevoegen</h3>
+<p><a th:href="@{/opleiding}" class="back-link">&larr; <span th:text="#{opleiding.terug}">Terug</span></a></p>
+<h3 th:text="#{opleiding.form.title}">Nieuwe opleiding toevoegen</h3>
 
-<form method="post" th:action="@{/opleiding}" th:object="${opleiding}">
+<form method="post" th:action="@{/admin/opleiding}" th:object="${opleiding}">
 
     <div>
-        <label>Titel: <input type="text" th:field="*{titel}"/></label>
+        <label><span th:text="#{opleiding.form.titel}">Titel</span>: <input type="text" th:field="*{titel}"/></label>
         <span th:if="${#fields.hasErrors('titel')}" th:errors="*{titel}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Beschrijving: <input type="text" th:field="*{beschrijving}"/></label>
+        <label><span th:text="#{opleiding.form.beschrijving}">Beschrijving</span>: <input type="text" th:field="*{beschrijving}"/></label>
         <span th:if="${#fields.hasErrors('beschrijving')}" th:errors="*{beschrijving}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Duur: <input type="number" th:field="*{duur}"/></label>
+        <label><span th:text="#{opleiding.form.duur}">Duur</span>: <input type="number" th:field="*{duur}"/></label>
         <span th:if="${#fields.hasErrors('duur')}" th:errors="*{duur}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Max aantal deelnemers: <input type="number" th:field="*{maxAantalDeelnemers}"/></label>
+        <label><span th:text="#{opleiding.form.maxAantalDeelnemers}">Max aantal deelnemers</span>: <input type="number" th:field="*{maxAantalDeelnemers}"/></label>
         <span th:if="${#fields.hasErrors('maxAantalDeelnemers')}" th:errors="*{maxAantalDeelnemers}" style="color:red"></span>
     </div>
 
     <div>
-        <label>Datum:</label>
+        <label th:text="|#{opleiding.form.datum}:|">Datum:</label>
         <div id="datumsContainer">
             <div class="datum-row">
                 <input type="date" name="datums" class="datum-input"/>
@@ -44,7 +45,7 @@
     </div>
 
     <div>
-        <label>Vestigingen:
+        <label><span th:text="#{opleiding.form.vestigingen}">Vestigingen</span>:
             <select name="vestigingen" multiple="multiple">
                 <option th:each="v : ${alleVestigingen}" th:value="${v.id}" th:text="|${v.naam} (${v.stad})|"></option>
             </select>
@@ -52,10 +53,19 @@
         <span th:if="${#fields.hasErrors('vestigingen')}" th:errors="*{vestigingen}" style="color:red"></span>
     </div>
 
-    <button type="submit">Opslaan</button>
-</form>
+    <div>
+        <label><span th:text="#{opleiding.form.coordinator}">Opleidingcoördinator</span>:
+            <select th:field="*{coordinatorId}">
+                <option value="" th:text="#{opleiding.form.coordinator.geen}">-- geen coördinator --</option>
+                <option th:each="b : ${alleBaristas}" th:value="${b.id}" th:text="|${b.voornaam} ${b.achternaam}|"></option>
+            </select>
+        </label>
+        <span class="hint" th:text="#{opleiding.form.coordinator.hint}">Enkel deze barista (en admins) kan de deelnemerslijst bekijken.</span>
+        <span th:if="${#fields.hasErrors('coordinatorId')}" th:errors="*{coordinatorId}" style="color:red"></span>
+    </div>
 
-<p><a th:href="@{/opleiding}">Terug naar overzicht</a></p>
+    <button type="submit" th:text="#{opleiding.form.opslaan}">Opslaan</button>
+</form>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

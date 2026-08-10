@@ -11,14 +11,66 @@
 <main class="content">
 <h3>Opleidingen</h3>
 
-<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/opleiding/nieuw}">+ Nieuwe opleiding toevoegen</a></p>
+<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/opleiding/nieuw}">+ Nieuwe opleiding toevoegen</a></p>
 
-<ul>
-    <li th:each="opleiding : ${opleidingen}">
-        <a th:href="@{/opleiding/{id}(id=${opleiding.id})}" th:text="${opleiding.titel}"></a>
-    </li>
-    <li th:if="${#lists.isEmpty(opleidingen)}">Geen opleidingen gevonden.</li>
-</ul>
+<form method="get" th:action="@{/opleiding}">
+    <label>
+        Titel:
+        <input type="text" name="titel" th:value="${titel}"/>
+    </label>
+
+    <label>
+        Vestiging:
+        <select name="vestigingId">
+            <option value="" th:selected="${vestigingId == null}">Alle</option>
+            <option th:each="v : ${alleVestigingen}" th:value="${v.id}" th:text="|${v.naam} (${v.stad})|"
+                    th:selected="${vestigingId != null and v.id == vestigingId}"></option>
+        </select>
+    </label>
+
+    <label>
+        Status:
+        <select name="status">
+            <option value="" th:selected="${status == null or status.isEmpty()}">Alle</option>
+            <option value="beschikbaar" th:selected="${status == 'beschikbaar'}">Beschikbaar</option>
+            <option value="volgeboekt" th:selected="${status == 'volgeboekt'}">Volgeboekt</option>
+        </select>
+    </label>
+
+    <button type="submit">Filteren</button>
+</form>
+
+<table border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>Titel</th>
+        <th>Beschrijving</th>
+        <th>Datum(en)</th>
+        <th>Duur</th>
+        <th>Max. deelnemers</th>
+        <th>Vestiging(en)</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="opleiding : ${opleidingen}">
+        <td><a th:href="@{/opleiding/{id}(id=${opleiding.id})}" th:text="${opleiding.titel}"></a></td>
+        <td th:text="${opleiding.beschrijving}"></td>
+        <td th:text="${#strings.listJoin(opleiding.datums, ', ')}"></td>
+        <td th:text="${opleiding.duur}"></td>
+        <td th:text="${opleiding.maxAantalDeelnemers}"></td>
+        <td th:text="${#strings.listJoin(opleiding.vestigingen, ', ')}"></td>
+        <td th:text="${opleiding.vol} ? 'Volgeboekt' : 'Beschikbaar'"></td>
+        <td>
+            <a th:if="${opleiding.magDeelnemerslijstZien}" th:href="@{/opleiding/{id}(id=${opleiding.id})}">Deelnemerslijst</a>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(opleidingen)}">
+        <td colspan="8">Geen opleidingen gevonden.</td>
+    </tr>
+    </tbody>
+</table>
 
 </main>
 <div th:replace="~{fragments :: navbarScript}"></div>

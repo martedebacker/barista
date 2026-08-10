@@ -13,17 +13,20 @@
 <ul>
     <li>Gebruikersnaam: <span th:text="${barista.gebruikersnaam}"></span></li>
     <li>Rol: <span th:text="${barista.rol}"></span></li>
+    <li>Administratief geblokkeerd: <span th:text="${barista.administratiefGeblokkeerd} ? 'Ja' : 'Nee'"></span></li>
 </ul>
 
 <form method="post" th:action="@{/barista/me}" th:object="${profiel}">
 
     <div>
         <label>Voornaam: <input type="text" th:field="*{voornaam}"/></label>
+        <span class="hint">Hoofdletter aan het begin, minstens 2 letters.</span>
         <span th:if="${#fields.hasErrors('voornaam')}" th:errors="*{voornaam}" style="color:red"></span>
     </div>
 
     <div>
         <label>Achternaam: <input type="text" th:field="*{achternaam}"/></label>
+        <span class="hint">Hoofdletter aan het begin, minstens 2 letters.</span>
         <span th:if="${#fields.hasErrors('achternaam')}" th:errors="*{achternaam}" style="color:red"></span>
     </div>
 
@@ -39,6 +42,7 @@
 
     <div>
         <label>Geboortedatum: <input type="date" th:field="*{geboortedatum}"/></label>
+        <span class="hint">Barista moet tussen 16 en 30 jaar oud zijn.</span>
         <span th:if="${#fields.hasErrors('geboortedatum')}" th:errors="*{geboortedatum}" style="color:red"></span>
     </div>
 
@@ -49,6 +53,8 @@
 
     <div>
         <label>Studentennummer: <input type="text" th:field="*{studentennummer}"/></label>
+        <span class="hint">Optioneel, maar indien ingevuld: precies 8 cijfers.</span>
+        <span th:if="${#fields.hasErrors('studentennummer')}" th:errors="*{studentennummer}" style="color:red"></span>
     </div>
 
     <div>

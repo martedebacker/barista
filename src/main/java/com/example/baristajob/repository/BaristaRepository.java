@@ -17,4 +17,12 @@ public interface BaristaRepository extends JpaRepository<Barista, Long>, JpaSpec
     List<Barista> findByVestiging_IdOrderByAchternaamAscVoornaamAsc(Long vestigingId);
 
     Optional<Barista> findByGebruikersnaam(String gebruikersnaam);
+
+    int countByVestiging_IdAndActiefTrue(Long vestigingId);
+
+    Optional<Barista> findByEmail(String email);
+
+    Optional<Barista> findByStudentennummer(String studentennummer);
+
+    int countByVestiging_StadAndActiefTrue(String stad);
 }

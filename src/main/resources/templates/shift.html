@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Shiften</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="content shift-overzicht">
+<p><a th:href="@{/}" class="back-link">&larr; Terug</a></p>
+<h3>Shiften</h3>
+
+<div class="mode-tabs" sec:authorize="hasRole('ADMIN')">
+    <button type="button" class="tab-btn" data-tab="mijn">Mijn rooster</button>
+    <button type="button" class="tab-btn" data-tab="beheer">Beheren</button>
+</div>
+
+<section id="tab-mijn" class="tab-panel">
+
+    <div class="overzicht-toolbar">
+        <div class="week-nav">
+            <a th:href="@{/shift(tab='mijn', week=${week.minusDays(7)})}">&laquo; Vorige week</a>
+            <span th:text="|${week} tot ${week.plusDays(6)}|"></span>
+            <a th:href="@{/shift(tab='mijn', week=${week.plusDays(7)})}">Volgende week &raquo;</a>
+        </div>
+    </div>
+
+    <div class="week-layout">
+        <div class="week-grid-wrapper">
+            <table class="shift-grid">
+                <thead>
+                <tr>
+                    <th></th>
+                    <th th:each="dag : ${weekOverzicht.dagen}" th:text="${dag}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="rij : ${weekOverzicht.rijen}">
+                    <th th:text="${rij.label}"></th>
+                    <td th:each="dag : ${weekOverzicht.dagen}">
+                        <div class="shift-block" th:each="cel : ${rij.cellen.get(dag)}"
+                             th:classappend="${cel.toegewezenAanGeselecteerdeBarista} ? 'rood' : 'lichtblauw'">
+                            <span th:text="${cel.rol}"></span>
+                            <form method="post" th:if="${!cel.toegewezenAanGeselecteerdeBarista}"
+                                  th:action="@{/shift/{id}/inschrijven(id=${cel.id})}">
+                                <input type="hidden" name="week" th:value="${week}"/>
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="plusmin" th:disabled="${cel.bezet}">+</button>
+                            </form>
+                            <form method="post" th:if="${cel.toegewezenAanGeselecteerdeBarista}"
+                                  th:action="@{/shift/{id}/uitschrijven(id=${cel.id})}">
+                                <input type="hidden" name="week" th:value="${week}"/>
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="plusmin">&minus;</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(weekOverzicht.rijen)}">
+                    <td colspan="8">Geen shiften deze week.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<section id="tab-beheer" class="tab-panel" sec:authorize="hasRole('ADMIN')">
+
+    <div class="overzicht-toolbar">
+
+        <form method="get" th:action="@{/shift}" class="context-form" th:if="${vestigingId != null}">
+            <input type="hidden" name="tab" value="beheer"/>
+            <input type="hidden" name="week" th:value="${week}"/>
+            <select name="vestigingId" onchange="this.form.submit()">
+                <option th:each="v : ${alleVestigingen}" th:value="${v.id}" th:text="${v.naam}"
+                        th:selected="${v.id == vestigingId}"></option>
+            </select>
+        </form>
+        <p th:if="${vestigingId == null}">Geen vestigingen gevonden. <a th:href="@{/admin/vestiging/nieuw}">Voeg er een toe</a>.</p>
+
+        <div class="week-nav" th:if="${beheerWeekOverzicht != null}">
+            <a th:href="@{/shift(tab='beheer', vestigingId=${vestigingId}, week=${week.minusDays(7)})}">&laquo; Vorige week</a>
+            <span th:text="|${week} tot ${week.plusDays(6)}|"></span>
+            <a th:href="@{/shift(tab='beheer', vestigingId=${vestigingId}, week=${week.plusDays(7)})}">Volgende week &raquo;</a>
+        </div>
+
+        <a th:href="@{/admin/shift/nieuw}" class="btn">+ Nieuwe shift toevoegen</a>
+    </div>
+
+    <div class="week-layout">
+        <div class="week-grid-wrapper">
+            <table class="shift-grid" th:if="${beheerWeekOverzicht != null}">
+                <thead>
+                <tr>
+                    <th></th>
+                    <th th:each="dag : ${beheerWeekOverzicht.dagen}" th:text="${dag}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="rij : ${beheerWeekOverzicht.rijen}">
+                    <th th:text="${rij.label}"></th>
+                    <td th:each="dag : ${beheerWeekOverzicht.dagen}">
+                        <div class="shift-block" th:each="cel : ${rij.cellen.get(dag)}"
+                             th:classappend="${cel.bezet} ? ' vol' : ''"
+                             th:data-shift-id="${cel.id}"
+                             onclick="openShiftPaneel(this)">
+                            <strong th:text="${cel.rol}"></strong><br/>
+                            <span th:text="${cel.bezet} ? 'Bezet' : 'Open'"></span>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(beheerWeekOverzicht.rijen)}">
+                    <td colspan="8">Geen shiften deze week.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <aside class="shift-panel" th:if="${panelen != null}">
+            <p class="panel-placeholder" id="panelPlaceholder">Selecteer een shift om baristas toe te wijzen.</p>
+
+            <div th:each="entry : ${panelen}" class="panel-content" th:data-shift-id="${entry.key}" style="display:none">
+                <h4 th:text="|${entry.value.rol} — ${entry.value.datum}|"></h4>
+                <p>
+                    <span th:text="${entry.value.startUur}"></span> - <span th:text="${entry.value.eindUur}"></span>
+                    &middot; <span th:text="${entry.value.vestigingNaam}"></span>
+                </p>
+
+                <h5>Bezetting</h5>
+                <p th:if="${entry.value.toegewezenBarista != null}">
+                    <span th:text="|${entry.value.toegewezenBarista?.voornaam} ${entry.value.toegewezenBarista?.achternaam}|"></span>
+                    <form method="post" style="display:inline"
+                          th:action="@{/admin/shift/{id}/baristas/{baristaId}/verwijderen(id=${entry.key}, baristaId=${entry.value.toegewezenBarista?.id})}">
+                        <input type="hidden" name="vestigingId" th:value="${vestigingId}"/>
+                        <input type="hidden" name="week" th:value="${week}"/>
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="link-btn">Vrijmaken</button>
+                    </form>
+                </p>
+
+                <form method="post" th:if="${entry.value.toegewezenBarista == null}" th:action="@{/admin/shift/{id}/baristas(id=${entry.key})}">
+                    <select name="baristaId">
+                        <option th:each="b : ${entry.value.beschikbareBaristas}" th:value="${b.id}"
+                                th:text="|${b.voornaam} ${b.achternaam}|"></option>
+                    </select>
+                    <input type="hidden" name="vestigingId" th:value="${vestigingId}"/>
+                    <input type="hidden" name="week" th:value="${week}"/>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit">Toewijzen</button>
+                </form>
+
+                <h5>Rol/uren bewerken</h5>
+                <form method="post" th:action="@{/admin/shift/{id}/bewerken(id=${entry.key})}">
+                    <input type="text" name="rol" th:value="${entry.value.rol}"/>
+                    <input type="time" name="startUur" th:value="${entry.value.startUur}"/>
+                    <input type="time" name="eindUur" th:value="${entry.value.eindUur}"/>
+                    <input type="hidden" name="vestigingId" th:value="${vestigingId}"/>
+                    <input type="hidden" name="week" th:value="${week}"/>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit">Opslaan</button>
+                </form>
+
+                <form method="post" th:action="@{/admin/shift/{id}/verwijderen(id=${entry.key})}"
+                      onsubmit="return confirm('Deze shift-plek verwijderen?')">
+                    <input type="hidden" name="vestigingId" th:value="${vestigingId}"/>
+                    <input type="hidden" name="week" th:value="${week}"/>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="link-btn">Shift verwijderen</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+
+</section>
+
+</main>
+<div th:replace="~{fragments :: navbarScript}"></div>
+<script th:inline="javascript">
+    (function () {
+        var actieveTab = /*[[${tab}]]*/ 'mijn';
+
+        function toonTab(naam) {
+            document.querySelectorAll('.tab-panel').forEach(function (el) {
+                el.style.display = (el.id === 'tab-' + naam) ? 'block' : 'none';
+            });
+            document.querySelectorAll('.tab-btn').forEach(function (btn) {
+                btn.classList.toggle('active', btn.dataset.tab === naam);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                toonTab(btn.dataset.tab);
+            });
+        });
+
+        toonTab(actieveTab);
+    })();
+
+    function toonPaneelVoorShift(shiftId) {
+        document.querySelectorAll('.panel-content').forEach(function (el) {
+            el.style.display = (String(el.dataset.shiftId) === String(shiftId)) ? 'block' : 'none';
+        });
+        var placeholder = document.getElementById('panelPlaceholder');
+        if (placeholder) {
+            placeholder.style.display = 'none';
+        }
+    }
+
+    function openShiftPaneel(element) {
+        toonPaneelVoorShift(element.getAttribute('data-shift-id'));
+    }
+
+    (function () {
+        var hash = window.location.hash;
+        if (hash && hash.indexOf('#shift-') === 0) {
+            toonPaneelVoorShift(hash.substring('#shift-'.length));
+        }
+    })();
+</script>
+</body>
+</html>

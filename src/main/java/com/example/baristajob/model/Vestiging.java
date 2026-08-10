@@ -24,16 +24,13 @@ public class Vestiging {
 
     private int aantalZitplaatsen;
 
-    private int aantalActieveBaristas;
-
     public Long getId() {
         return id;
     }
 
-    public Vestiging (String name, String stad, int aantalZitplaatsen, int aantalActieveBaristas){
+    public Vestiging (String name, String stad, int aantalZitplaatsen){
         this.naam = name;
         this.stad = stad;
         this.aantalZitplaatsen = aantalZitplaatsen;
-        this.aantalActieveBaristas = aantalActieveBaristas;
     }
 }

@@ -1,27 +1,30 @@
 package com.example.baristajob.controller;
 
 import com.example.baristajob.dto.request.InputShiftDTO;
+import com.example.baristajob.dto.request.RolRijDTO;
+import com.example.baristajob.dto.request.ShiftEditDTO;
+import com.example.baristajob.dto.response.BeschikbareShiftenDTO;
+import com.example.baristajob.dto.response.ShiftDTO;
 import com.example.baristajob.dto.response.VestigingWeekDTO;
+import com.example.baristajob.model.Shift;
 import com.example.baristajob.service.BaristaService;
 import com.example.baristajob.service.ShiftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -31,52 +34,194 @@ public class ShiftController {
     private final BaristaService baristaService;
 
     @GetMapping("/shift")
-    public String overzicht(@RequestParam(required = false) String mode,
-                             @RequestParam(required = false) Long vestigingId,
-                             @RequestParam(required = false) Long baristaId,
+    public String overzicht(@RequestParam(required = false) Long vestigingId,
                              @RequestParam(required = false) LocalDate week,
+                             @RequestParam(required = false, defaultValue = "mijn") String tab,
                              Model model, Authentication authentication) {
-        boolean isAdmin = isAdmin(authentication);
-        String effectiefMode = mode != null ? mode : (isAdmin ? "vestiging" : "barista");
-        if ("vestiging".equals(effectiefMode) && !isAdmin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Enkel admins kunnen shiften per vestiging beheren");
-        }
+        LocalDate weekStart = weekStart(week);
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
 
-        LocalDate weekStart = (week != null ? week : LocalDate.now())
-                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-
-        var alleVestigingen = shiftService.getVestigingen();
-
-        model.addAttribute("mode", effectiefMode);
         model.addAttribute("week", weekStart);
-        model.addAttribute("alleVestigingen", alleVestigingen);
+        model.addAttribute("tab", tab);
+        model.addAttribute("weekOverzicht", shiftService.getBaristaWeekOverzicht(eigenId, weekStart));
 
-        if ("barista".equals(effectiefMode)) {
-            Long geselecteerdeBaristaId;
-            if (isAdmin) {
-                var alleBaristas = baristaService.getBaristas(null, null, "naam");
-                model.addAttribute("alleBaristas", alleBaristas);
-                geselecteerdeBaristaId = baristaId != null ? baristaId
-                        : alleBaristas.isEmpty() ? null : alleBaristas.get(0).id();
-            } else {
-                geselecteerdeBaristaId = baristaService.getCurrentBarista(authentication).getId();
-            }
-            model.addAttribute("baristaId", geselecteerdeBaristaId);
-            if (geselecteerdeBaristaId != null) {
-                model.addAttribute("weekOverzicht", shiftService.getBaristaWeekOverzicht(geselecteerdeBaristaId, weekStart));
-            }
-        } else {
+        if (isAdmin(authentication)) {
+            var alleVestigingen = shiftService.getVestigingen();
+            model.addAttribute("alleVestigingen", alleVestigingen);
+
             Long geselecteerdeVestigingId = vestigingId != null ? vestigingId
                     : alleVestigingen.isEmpty() ? null : alleVestigingen.get(0).getId();
             model.addAttribute("vestigingId", geselecteerdeVestigingId);
             if (geselecteerdeVestigingId != null) {
                 VestigingWeekDTO data = shiftService.getVestigingWeekData(geselecteerdeVestigingId, weekStart);
-                model.addAttribute("weekOverzicht", data.overzicht());
+                model.addAttribute("beheerWeekOverzicht", data.overzicht());
                 model.addAttribute("panelen", data.panelen());
             }
         }
 
-        return "shiftList";
+        return "shift";
+    }
+
+    @PostMapping("/shift/{id}/inschrijven")
+    public String inschrijven(@PathVariable Long id,
+                               @RequestParam LocalDate week,
+                               Authentication authentication) {
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
+        shiftService.assignBaristaToShift(id, eigenId);
+        return "redirect:/shift?week=" + week;
+    }
+
+    @PostMapping("/shift/{id}/uitschrijven")
+    public String uitschrijven(@PathVariable Long id,
+                                @RequestParam LocalDate week,
+                                Authentication authentication) {
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
+        shiftService.unassignBaristaFromShift(id, eigenId);
+        return "redirect:/shift?week=" + week;
+    }
+
+    @GetMapping("/admin/shift/nieuw")
+    public String nieuweShiftForm(Model model) {
+        if (!model.containsAttribute("shift")) {
+            List<RolRijDTO> rollen = new ArrayList<>();
+            rollen.add(new RolRijDTO(null, null, null, 1));
+            model.addAttribute("shift", new InputShiftDTO(null, null, null, rollen));
+        }
+        model.addAttribute("vestigingen", shiftService.getVestigingen());
+        return "shiftAddForm";
+    }
+
+    @PostMapping("/admin/shift")
+    public String nieuweShiftOpslaan(@Valid @ModelAttribute("shift") InputShiftDTO shift,
+                                      BindingResult bindingResult,
+                                      Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("vestigingen", shiftService.getVestigingen());
+            return "shiftAddForm";
+        }
+        shiftService.addShift(shift);
+        LocalDate weekStart = weekStart(shift.datum());
+        return "redirect:/shift?tab=beheer&vestigingId=" + shift.vestigingId() + "&week=" + weekStart;
+    }
+
+    @PostMapping("/admin/shift/{id}/bewerken")
+    public String bewerken(@PathVariable Long id,
+                            @Valid @ModelAttribute ShiftEditDTO shiftEdit,
+                            BindingResult bindingResult,
+                            @RequestParam(required = false) Long vestigingId,
+                            @RequestParam LocalDate week) {
+        if (!bindingResult.hasErrors()) {
+            shiftService.updateShift(id, shiftEdit);
+        }
+        return "redirect:/shift?tab=beheer&vestigingId=" + vestigingId + "&week=" + week + "#shift-" + id;
+    }
+
+    @PostMapping("/admin/shift/{id}/verwijderen")
+    public String verwijderenShift(@PathVariable Long id,
+                                    @RequestParam(required = false) Long vestigingId,
+                                    @RequestParam LocalDate week) {
+        shiftService.deleteShift(id);
+        return "redirect:/shift?tab=beheer&vestigingId=" + vestigingId + "&week=" + week;
+    }
+
+    @PostMapping("/admin/shift/{id}/baristas")
+    public String toewijzen(@PathVariable Long id,
+                             @RequestParam Long baristaId,
+                             @RequestParam(required = false) Long vestigingId,
+                             @RequestParam LocalDate week) {
+        shiftService.assignBaristaToShift(id, baristaId);
+        return "redirect:/shift?tab=beheer&vestigingId=" + vestigingId + "&week=" + week + "#shift-" + id;
+    }
+
+    @PostMapping("/admin/shift/{id}/baristas/{baristaId}/verwijderen")
+    public String verwijderen(@PathVariable Long id,
+                               @PathVariable Long baristaId,
+                               @RequestParam(required = false) Long vestigingId,
+                               @RequestParam LocalDate week) {
+        shiftService.unassignBaristaFromShift(id, baristaId);
+        return "redirect:/shift?tab=beheer&vestigingId=" + vestigingId + "&week=" + week + "#shift-" + id;
+    }
+
+    // --- REST API ---
+
+    @GetMapping("/api/admin/shiften")
+    @ResponseBody
+    public List<ShiftDTO> apiLijst(@RequestParam(required = false) Long vestigingId,
+                                    @RequestParam(required = false) Long baristaId,
+                                    @RequestParam(required = false) LocalDate van,
+                                    @RequestParam(required = false) LocalDate tot) {
+        return shiftService.getShiften(vestigingId, baristaId, van, tot);
+    }
+
+    @GetMapping("/api/admin/shiften/{id}")
+    @ResponseBody
+    public ShiftDTO apiDetail(@PathVariable Long id) {
+        return shiftService.getShiftDTO(id);
+    }
+
+    @GetMapping("/api/admin/shiften/beschikbaar/{baristaId}")
+    @ResponseBody
+    public BeschikbareShiftenDTO apiAantalBeschikbaar(@PathVariable Long baristaId) {
+        int aantal = shiftService.getBeschikbareShiftenVoorBarista(baristaId).size();
+        return new BeschikbareShiftenDTO(baristaId, aantal);
+    }
+
+    @PostMapping("/api/admin/shiften")
+    @ResponseBody
+    public ResponseEntity<List<ShiftDTO>> apiAanmaken(@Valid @RequestBody InputShiftDTO dto) {
+        List<ShiftDTO> aangemaakt = shiftService.addShift(dto).stream().map(shiftService::toDTO).toList();
+        return ResponseEntity.status(HttpStatus.CREATED).body(aangemaakt);
+    }
+
+    @PutMapping("/api/admin/shiften/{id}")
+    @ResponseBody
+    public ShiftDTO apiBewerken(@PathVariable Long id, @Valid @RequestBody ShiftEditDTO dto) {
+        Shift shift = shiftService.updateShift(id, dto);
+        return shiftService.toDTO(shift);
+    }
+
+    @DeleteMapping("/api/admin/shiften/{id}")
+    @ResponseBody
+    public ResponseEntity<Void> apiVerwijderen(@PathVariable Long id) {
+        shiftService.deleteShift(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/api/admin/shiften/{id}/baristas")
+    @ResponseBody
+    public ShiftDTO apiToewijzen(@PathVariable Long id, @RequestParam Long baristaId) {
+        return shiftService.toDTO(shiftService.assignBaristaToShift(id, baristaId));
+    }
+
+    @DeleteMapping("/api/admin/shiften/{id}/baristas/{baristaId}")
+    @ResponseBody
+    public ResponseEntity<Void> apiVerwijderenToewijzing(@PathVariable Long id, @PathVariable Long baristaId) {
+        shiftService.unassignBaristaFromShift(id, baristaId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/api/shiften/mijn")
+    @ResponseBody
+    public List<ShiftDTO> apiMijnShiften(@RequestParam(required = false) LocalDate van,
+                                          @RequestParam(required = false) LocalDate tot,
+                                          Authentication authentication) {
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
+        return shiftService.getShiften(null, eigenId, van, tot);
+    }
+
+    @PostMapping("/api/shiften/{id}/inschrijven")
+    @ResponseBody
+    public ShiftDTO apiInschrijven(@PathVariable Long id, Authentication authentication) {
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
+        return shiftService.toDTO(shiftService.assignBaristaToShift(id, eigenId));
+    }
+
+    @DeleteMapping("/api/shiften/{id}/inschrijven")
+    @ResponseBody
+    public ResponseEntity<Void> apiUitschrijven(@PathVariable Long id, Authentication authentication) {
+        Long eigenId = baristaService.getCurrentBarista(authentication).getId();
+        shiftService.unassignBaristaFromShift(id, eigenId);
+        return ResponseEntity.noContent().build();
     }
 
     private boolean isAdmin(Authentication authentication) {
@@ -85,67 +230,8 @@ public class ShiftController {
                 .anyMatch("ROLE_ADMIN"::equals);
     }
 
-    @GetMapping("/shift/{id}")
-    public String detailShift(@PathVariable Long id, Model model) {
-        model.addAttribute("datum", shiftService.getShiftDatum(id));
-        return "shiftDetail";
-    }
-
-    @GetMapping("/shift/nieuw")
-    public String nieuweShiftForm(Model model) {
-        if (!model.containsAttribute("shift")) {
-            model.addAttribute("shift", new InputShiftDTO(null, null, null, null, null, 0, null));
-        }
-        model.addAttribute("vestigingen", shiftService.getVestigingen());
-        return "shiftAddForm";
-    }
-
-    @PostMapping("/shift")
-    public String nieuweShiftOpslaan(@Valid @ModelAttribute("shift") InputShiftDTO shift,
-                                      BindingResult bindingResult,
-                                      Model model) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("vestigingen", shiftService.getVestigingen());
-            return "shiftAddForm";
-        }
-        Long id = shiftService.addShift(shift);
-        return "redirect:/shift/" + id;
-    }
-
-    @PostMapping("/shift/{id}/baristas")
-    public String toewijzen(@PathVariable Long id,
-                             @RequestParam Long baristaId,
-                             @RequestParam String mode,
-                             @RequestParam(required = false) Long vestigingId,
-                             @RequestParam LocalDate week,
-                             Authentication authentication) {
-        Long effectieveBaristaId = isAdmin(authentication) ? baristaId
-                : baristaService.getCurrentBarista(authentication).getId();
-        shiftService.assignBaristaToShift(id, effectieveBaristaId);
-        return redirectNaarOverzicht(mode, vestigingId, effectieveBaristaId, week, id);
-    }
-
-    @PostMapping("/shift/{id}/baristas/{baristaId}/verwijderen")
-    public String verwijderen(@PathVariable Long id,
-                               @PathVariable Long baristaId,
-                               @RequestParam String mode,
-                               @RequestParam(required = false) Long vestigingId,
-                               @RequestParam LocalDate week,
-                               Authentication authentication) {
-        if (!isAdmin(authentication)) {
-            Long eigenId = baristaService.getCurrentBarista(authentication).getId();
-            if (!eigenId.equals(baristaId)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Je kan enkel je eigen shift-inschrijving verwijderen");
-            }
-        }
-        shiftService.unassignBaristaFromShift(id, baristaId);
-        return redirectNaarOverzicht(mode, vestigingId, baristaId, week, id);
-    }
-
-    private String redirectNaarOverzicht(String mode, Long vestigingId, Long baristaId, LocalDate week, Long shiftId) {
-        if ("barista".equals(mode)) {
-            return "redirect:/shift?mode=barista&baristaId=" + baristaId + "&week=" + week;
-        }
-        return "redirect:/shift?mode=vestiging&vestigingId=" + vestigingId + "&week=" + week + "#shift-" + shiftId;
+    private LocalDate weekStart(LocalDate week) {
+        return (week != null ? week : LocalDate.now())
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 }

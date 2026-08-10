@@ -21,4 +21,14 @@ public final class BaristaSpecifications {
         }
         return (root, query, cb) -> cb.equal(root.get("actief"), actief);
     }
+
+    public static Specification<Barista> heeftOpleiding(Long opleidingId) {
+        if (opleidingId == null) {
+            return Specification.unrestricted();
+        }
+        return (root, query, cb) -> {
+            query.distinct(true);
+            return cb.equal(root.join("opleidingen").get("id"), opleidingId);
+        };
+    }
 }

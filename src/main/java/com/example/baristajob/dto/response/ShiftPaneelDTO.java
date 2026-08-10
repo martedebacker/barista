@@ -12,10 +12,8 @@ public record ShiftPaneelDTO(
         LocalTime startUur,
         LocalTime eindUur,
         String rol,
-        int maxAantalBaristas,
         String vestigingNaam,
-        boolean vol,
-        List<Barista> toegewezenBaristas,
+        Barista toegewezenBarista,
         List<Barista> beschikbareBaristas
 ) {
 }

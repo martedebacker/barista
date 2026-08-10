@@ -5,8 +5,6 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Getter
@@ -28,14 +26,13 @@ public class Shift {
 
     private String rol;
 
-    private int maxAantalBaristas;
-
     @ManyToOne
     @JoinColumn(name = "stad_id")
     private Vestiging stad;
 
-    @ManyToMany(mappedBy = "shifts")
-    private List<Barista> baristas = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "barista_id")
+    private Barista barista;
 
     public Long getId() {
         return id;
@@ -45,12 +42,27 @@ public class Shift {
         this.stad = stad;
     }
 
-    public Shift(Vestiging vestiging, LocalDate datum, LocalTime beginUur, LocalTime eindUur, String rol, int maxAantalBaristas){
+    public void setBarista(Barista barista) {
+        this.barista = barista;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
+    }
+
+    public void setStartUur(LocalTime startUur) {
+        this.startUur = startUur;
+    }
+
+    public void setEindUur(LocalTime eindUur) {
+        this.eindUur = eindUur;
+    }
+
+    public Shift(Vestiging vestiging, LocalDate datum, LocalTime startUur, LocalTime eindUur, String rol) {
         this.stad = vestiging;
         this.datum = datum;
-        this.startUur = beginUur;
+        this.startUur = startUur;
         this.eindUur = eindUur;
         this.rol = rol;
-        this.maxAantalBaristas = maxAantalBaristas;
     }
 }

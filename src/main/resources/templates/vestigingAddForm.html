@@ -8,9 +8,10 @@
 <body>
 <div th:replace="~{fragments :: navbar}"></div>
 <main class="content">
+<p><a th:href="@{/vestiging}" class="back-link">&larr; Terug</a></p>
 <h3>Nieuwe vestiging toevoegen</h3>
 
-<form method="post" th:action="@{/vestiging}" th:object="${vestiging}">
+<form method="post" th:action="@{/admin/vestiging}" th:object="${vestiging}">
 
     <div>
         <label>Naam: <input type="text" th:field="*{naam}"/></label>
@@ -27,14 +28,8 @@
         <span th:if="${#fields.hasErrors('aantalZitplaatsen')}" th:errors="*{aantalZitplaatsen}" style="color:red"></span>
     </div>
 
-    <div>
-        <label>Aantal Actieve Barista's: <input type="number" th:field="*{aantalActieveBaristas}"/></label>
-        <span th:if="${#fields.hasErrors('aantalActieveBaristas')}" th:errors="*{aantalActieveBaristas}" style="color:red"></span>
-    </div>
     <button type="submit">Opslaan</button>
 </form>
-
-<p><a th:href="@{/vestiging}">Terug naar overzicht</a></p>
 
 </main>
 <div th:replace="~{fragments :: navbarScript}"></div>

@@ -11,7 +11,7 @@
 <main class="content">
 <h3>Vestigingen</h3>
 
-<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/vestiging/nieuw}">+ Nieuwe vestiging toevoegen</a></p>
+<p sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/vestiging/nieuw}">+ Nieuwe vestiging toevoegen</a></p>
 
 <ul>
     <li th:each="vestiging : ${vestigingen}">
